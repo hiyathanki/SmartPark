@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070b14">
+  <title>SmartPark | Digital Twin Command Centre</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./node_modules/three/build/three.module.js",
+      "three/addons/": "./node_modules/three/examples/jsm/"
+    }
+  }
+  </script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <a class="brand" href="#overview">
+      <div class="brand-mark">S<span>+</span></div>
+      <div>
+        <h2>SMARTPARK</h2>
+        <small>DIGITAL TWIN PLATFORM</small>
+      </div>
+    </a>
+
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="navigation">
+      <a href="#overview" class="nav-item active"><span>◈</span> Overview</a>
+      <a href="#city" class="nav-item"><span>⌖</span> City Command</a>
+      <a href="#digital-twin" class="nav-item"><span>▦</span> 3D Digital Twin</a>
+      <a href="#surveillance" class="nav-item"><span>◉</span> Surveillance</a>
+      <a href="#reservations" class="nav-item"><span>▣</span> Reservations</a>
+      <a href="#analytics" class="nav-item"><span>⌁</span> Intelligence</a>
+    </nav>
+
+    <div class="nav-label system-label">MANAGEMENT</div>
+    <nav class="navigation">
+      <a href="#reservations" class="nav-item"><span>▤</span> Booking Manager</a>
+      <a href="#system-health" class="nav-item"><span>⌘</span> System Health</a>
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="connection-card">
+      <div class="connection-heading"><span class="live-dot"></span> SYSTEM OPERATIONAL</div>
+      <p>Digital twin simulation is running.</p>
+      <div class="connection-line"><span></span></div>
+      <div class="connection-footer">
+        <span>NETWORK STATUS</span>
+        <strong>ONLINE</strong>
+      </div>
+    </div>
+
+    <div class="user-profile">
+      <div class="user-avatar">SP</div>
+      <div>
+        <strong>SmartPark Admin</strong>
+        <small>Prototype administrator</small>
+      </div>
+      <span class="profile-menu">•••</span>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <div class="page-heading">
+        <div class="breadcrumb">SMART CITY <span>/</span> CONTROL CENTRE</div>
+        <h1>City Overview <span class="heading-live">LIVE</span></h1>
+        <p>Parking intelligence and urban mobility monitoring.</p>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="live-status"><span class="live-dot"></span> LIVE SIMULATION</div>
+        <div class="clock" id="liveClock">00:00:00</div>
+        <button class="icon-button" id="notificationButton" aria-label="Notifications">♧</button>
+        <div class="top-avatar">SP</div>
+      </div>
+    </header>
+
+    <section id="overview" class="overview-section">
+      <div class="command-banner">
+        <div class="banner-copy">
+          <div class="overline"><span class="live-dot"></span> SMART CITY INFRASTRUCTURE</div>
+          <h2>Parking.<br><span>Reimagined.</span></h2>
+          <p>One intelligent platform. Every parking space. Complete city visibility.</p>
+          <a href="#city" class="banner-button">EXPLORE CITY COMMAND <span>↗</span></a>
+        </div>
+
+        <div class="banner-art">
+          <div class="banner-orbit orbit-a"></div>
+          <div class="banner-orbit orbit-b"></div>
+          <div class="banner-core">SP</div>
+          <div class="banner-coordinate">CITY GRID<br>23.0225° N<br>72.5714° E</div>
+          <div class="banner-caption">URBAN DIGITAL TWIN <span>● ACTIVE</span></div>
+        </div>
+
+        <div class="banner-glow"></div>
+      </div>
+
+      <div class="metrics-grid">
+        <article class="metric-card">
+          <div class="metric-top"><span>TOTAL CAPACITY</span><span class="metric-icon">▦</span></div>
+          <div class="metric-value" id="totalSlots">48</div>
+          <div class="metric-bottom">Illustrative parking spaces</div>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-top"><span>AVAILABLE SPACES</span><span class="metric-icon green">⌖</span></div>
+          <div class="metric-value green-text" id="availableSlots">—</div>
+          <div class="metric-bottom"><span class="live-dot"></span> Simulation updates</div>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-top"><span>OCCUPIED SPACES</span><span class="metric-icon orange">▣</span></div>
+          <div class="metric-value" id="occupiedSlots">—</div>
+          <div class="metric-bottom">Currently simulated in use</div>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-top"><span>LOCAL BOOKINGS</span><span class="metric-icon purple">◷</span></div>
+          <div class="metric-value" id="activeBookings">0</div>
+          <div class="metric-bottom">Saved in this browser</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="city" class="section city-section">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">01 / GEOSPATIAL INTELLIGENCE</div>
+          <h2>City Command <span class="live-tag">● LIVE</span></h2>
+          <p>Explore the Ahmedabad map and illustrative monitoring zones.</p>
+        </div>
+
+        <div class="map-actions">
+          <button class="control-button active" id="streetViewButton">STREET</button>
+          <button class="control-button" id="satelliteViewButton">SATELLITE</button>
+          <button class="control-button" id="mapResetButton">↗ RESET VIEW</button>
+        </div>
+      </div>
+
+      <div class="city-layout">
+        <div class="map-container">
+          <div id="cityMap"></div>
+          <div class="map-top-overlay"><span class="map-live-dot"></span> GEOSPATIAL VIEW / AHMEDABAD</div>
+          <div class="map-bottom-overlay">
+            <span><i class="legend-free"></i> Available</span>
+            <span><i class="legend-busy"></i> Occupied</span>
+            <span><i class="legend-alert"></i> High demand</span>
+          </div>
+          <div class="map-coordinates" id="mapCoordinates">23.0225° N / 72.5714° E</div>
+        </div>
+
+        <aside class="zone-panel">
+          <div class="panel-heading">
+            <div><small>NETWORK OVERVIEW</small><h3>Parking Zones</h3></div>
+            <span class="zone-count">04 ZONES</span>
+          </div>
+
+          <div class="zone-item">
+            <div class="zone-icon">C1</div>
+            <div class="zone-info">
+              <strong>Central District</strong>
+              <small>Central Ahmedabad area</small>
+              <div class="zone-progress"><span style="width:68%"></span></div>
+            </div>
+            <div class="zone-value"><strong>32</strong><small>FREE</small></div>
+          </div>
+
+          <div class="zone-item">
+            <div class="zone-icon">N2</div>
+            <div class="zone-info">
+              <strong>North Corridor</strong>
+              <small>Transit connection</small>
+              <div class="zone-progress"><span style="width:42%"></span></div>
+            </div>
+            <div class="zone-value"><strong>21</strong><small>FREE</small></div>
+          </div>
+
+          <div class="zone-item">
+            <div class="zone-icon">S3</div>
+            <div class="zone-info">
+              <strong>South District</strong>
+              <small>Residential area</small>
+              <div class="zone-progress"><span style="width:78%"></span></div>
+            </div>
+            <div class="zone-value"><strong>18</strong><small>FREE</small></div>
+          </div>
+
+          <div class="zone-item">
+            <div class="zone-icon">W4</div>
+            <div class="zone-info">
+              <strong>West Business Hub</strong>
+              <small>Business and retail</small>
+              <div class="zone-progress"><span style="width:55%"></span></div>
+            </div>
+            <div class="zone-value"><strong>15</strong><small>FREE</small></div>
+          </div>
+
+          <div class="zone-total">
+            <span>NETWORK AVAILABILITY</span>
+            <strong id="networkAvailability">—</strong>
+          </div>
+        </aside>
+      </div>
+
+      <p class="simulation-disclaimer">Map markers and zone figures are illustrative prototype data, not verified public parking facilities.</p>
+    </section>
+
+    <section id="digital-twin" class="section">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">02 / SPATIAL SIMULATION</div>
+          <h2>3D Parking Digital Twin</h2>
+          <p>Interactive virtual facility with selectable parking spaces.</p>
+        </div>
+
+        <div class="twin-controls">
+          <span class="simulation-status"><span class="live-dot"></span> SIMULATION ACTIVE</span>
+          <button class="control-button" id="reset3DButton">↻ RESET CAMERA</button>
+        </div>
+      </div>
+
+      <div class="twin-layout">
+        <div class="twin-view">
+          <div class="twin-toolbar">
+            <div><span class="twin-indicator"></span> FACILITY / CENTRAL PARKING</div>
+            <span>3D ENVIRONMENT</span>
+          </div>
+
+          <div id="threeScene" class="three-scene">
+            <div class="scene-loading" id="sceneLoading">
+              <div class="loading-ring"></div>
+              <p>INITIALIZING DIGITAL TWIN</p>
+            </div>
+          </div>
+
+          <div class="scene-controls">
+            <button id="viewTopButton">TOP VIEW</button>
+            <button id="viewAngleButton" class="selected">3D VIEW</button>
+            <button id="viewFrontButton">FRONT VIEW</button>
+            <span>DRAG TO ROTATE · SCROLL TO ZOOM</span>
+          </div>
+        </div>
+
+        <aside class="twin-inspector">
+          <div class="inspector-heading"><small>FACILITY INSPECTOR</small><h3>Parking Overview</h3></div>
+
+          <div class="inspector-stat">
+            <span>Facility status</span>
+            <strong class="green-text">● OPERATIONAL</strong>
+          </div>
+
+          <div class="inspector-stat">
+            <span>Selected space</span>
+            <strong id="selectedSlotLabel">None selected</strong>
+          </div>
+
+          <div class="inspector-stat">
+            <span>Parking floor</span>
+            <strong>Ground / G-01</strong>
+          </div>
+
+          <div class="occupancy-box">
+            <div class="occupancy-heading"><span>OCCUPANCY RATE</span><strong id="occupancyPercent">—</strong></div>
+            <div class="occupancy-track"><span id="occupancyBar"></span></div>
+            <div class="occupancy-caption"><span>Available</span><span>Occupied</span></div>
+          </div>
+
+          <div class="selected-slot-card" id="selectedSlotCard">
+            <div class="slot-placeholder">⌖</div>
+            <strong>Select a parking space</strong>
+            <p>Click a green parking bay in the 3D facility.</p>
+          </div>
+
+          <button class="reserve-button" id="reserveSelectedButton" disabled>RESERVE SELECTED SPACE ↗</button>
+        </aside>
+      </div>
+
+      <div class="parking-legend">
+        <span><i class="legend-free"></i> Available</span>
+        <span><i class="legend-busy"></i> Occupied</span>
+        <span><i class="legend-selected"></i> Selected</span>
+        <span class="legend-note">Illustrative digital twin simulation</span>
+      </div>
+    </section>
+
+    <section id="surveillance" class="section">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">03 / VISUAL MONITORING</div>
+          <h2>Surveillance Network</h2>
+          <p>Simulated CCTV-style monitoring panels.</p>
+        </div>
+        <div class="camera-status"><span class="live-dot"></span> 04 SIMULATED FEEDS</div>
+      </div>
+
+      <div class="camera-grid">
+        <article class="camera-card">
+          <div class="camera-screen camera-road">
+            <div class="camera-overlay-top"><span>CAM 01 / ENTRANCE</span><span class="recording-dot">● REC</span></div>
+            <div class="camera-road-art">
+              <div class="camera-road-line"></div>
+              <div class="camera-car car-a"></div>
+              <div class="camera-car car-b"></div>
+            </div>
+            <div class="camera-overlay-bottom">ROAD ENTRANCE <span>SIMULATED FEED</span></div>
+            <div class="camera-scan"></div>
+          </div>
+          <div class="camera-details"><strong>North Entrance</strong><span>CAM-001 · DEMO</span></div>
+        </article>
+
+        <article class="camera-card">
+          <div class="camera-screen camera-garage">
+            <div class="camera-overlay-top"><span>CAM 02 / GARAGE</span><span class="recording-dot">● REC</span></div>
+            <div class="garage-art"><div></div><div></div><div></div></div>
+            <div class="camera-overlay-bottom">PARKING LEVEL G <span>SIMULATED FEED</span></div>
+            <div class="camera-scan"></div>
+          </div>
+          <div class="camera-details"><strong>Parking Floor G</strong><span>CAM-002 · DEMO</span></div>
+        </article>
+
+        <article class="camera-card">
+          <div class="camera-screen camera-exit">
+            <div class="camera-overlay-top"><span>CAM 03 / EXIT</span><span class="recording-dot">● REC</span></div>
+            <div class="exit-art"><div class="exit-gate"></div><div class="exit-car"></div></div>
+            <div class="camera-overlay-bottom">EXIT GATE <span>SIMULATED FEED</span></div>
+            <div class="camera-scan"></div>
+          </div>
+          <div class="camera-details"><strong>South Exit</strong><span>CAM-003 · DEMO</span></div>
+        </article>
+
+        <article class="camera-card">
+          <div class="camera-screen camera-outdoor">
+            <div class="camera-overlay-top"><span>CAM 04 / OUTDOOR</span><span class="recording-dot">● REC</span></div>
+            <div class="outdoor-art"><div class="outdoor-car"></div></div>
+            <div class="camera-overlay-bottom">OUTDOOR ZONE <span>SIMULATED FEED</span></div>
+            <div class="camera-scan"></div>
+          </div>
+          <div class="camera-details"><strong>Outdoor Parking</strong><span>CAM-004 · DEMO</span></div>
+        </article>
+      </div>
+
+      <p class="simulation-disclaimer">These panels are visual simulations and are not connected to physical CCTV hardware.</p>
+    </section>
+
+    <section id="reservations" class="section">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">04 / SMART BOOKING ENGINE</div>
+          <h2>Parking Reservations</h2>
+          <p>Reserve a parking space through the digital twin.</p>
+        </div>
+      </div>
+
+      <div class="reservation-layout">
+        <form id="bookingForm" class="booking-form">
+          <div class="form-heading">
+            <div class="form-icon">▣</div>
+            <div><h3>New Reservation</h3><p>Enter vehicle and reservation details.</p></div>
+          </div>
+
+          <div class="form-fields">
+            <label>Full Name
+              <input type="text" id="customerName" placeholder="Enter your name" autocomplete="name" required>
+            </label>
+
+            <label>Vehicle Registration
+              <input type="text" id="vehicleNumber" placeholder="e.g. GJ01AB1234" required>
+            </label>
+
+            <label>Vehicle Type
+              <select id="vehicleType">
+                <option value="Car">Car</option>
+                <option value="Bike">Bike</option>
+              </select>
+            </label>
+
+            <label>Parking Zone
+              <select id="bookingZone" required>
+                <option value="Central District">Central District</option>
+                <option value="North Corridor">North Corridor</option>
+                <option value="South District">South District</option>
+                <option value="West Business Hub">West Business Hub</option>
+              </select>
+            </label>
+
+            <label>Parking Slot
+              <input type="text" id="bookingSlot" placeholder="Select from 3D view" readonly required>
+            </label>
+
+            <label>Reservation Date
+              <input type="date" id="bookingDate" required>
+            </label>
+
+            <label>Arrival Time
+              <input type="time" id="bookingTime" required>
+            </label>
+
+            <label>Duration
+              <select id="bookingDuration">
+                <option value="1">1 hour</option>
+                <option value="2">2 hours</option>
+                <option value="3">3 hours</option>
+                <option value="4">4 hours</option>
+                <option value="6">6 hours</option>
+                <option value="8">8 hours</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="price-row">
+            <span>Estimated parking fee</span>
+            <strong id="estimatedPrice">₹40</strong>
+          </div>
+
+          <button type="submit" class="reserve-button" id="confirmBookingButton" disabled>CONFIRM RESERVATION ↗</button>
+          <div id="bookingMessage" class="booking-message" aria-live="polite"></div>
+        </form>
+
+        <aside class="reservation-info">
+          <div class="reservation-info-top"><span>SMARTPARK</span><span>✦</span></div>
+          <h3>Your city.<br><span>Your space.</span></h3>
+          <p>Find and reserve parking intelligently. Spend less time searching and more time moving.</p>
+
+          <div class="info-feature"><span>✓</span><div><strong>Smart availability</strong><small>See simulated slot status.</small></div></div>
+          <div class="info-feature"><span>✓</span><div><strong>Easy reservation</strong><small>Book a selected parking bay.</small></div></div>
+          <div class="info-feature"><span>✓</span><div><strong>Centralized monitoring</strong><small>View bookings in one place.</small></div></div>
+
+          <div class="reservation-info-footer">INTELLIGENT URBAN MOBILITY</div>
+        </aside>
+      </div>
+
+      <div class="reservation-table">
+        <div class="table-heading">
+          <div><h3>Recent Reservations</h3><p>Bookings saved in this browser.</p></div>
+          <span class="table-live">BOOKING LOG</span>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>BOOKING ID</th>
+                <th>CUSTOMER</th>
+                <th>VEHICLE</th>
+                <th>SLOT</th>
+                <th>DATE</th>
+                <th>STATUS</th>
+              </tr>
+            </thead>
+            <tbody id="reservationTableBody">
+              <tr><td colspan="6" class="empty-table">No reservations yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="analytics" class="section">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">05 / OPERATIONAL INTELLIGENCE</div>
+          <h2>Mobility Intelligence</h2>
+          <p>Illustrative analytics for parking utilization.</p>
+        </div>
+        <span class="analytics-period">SIMULATED DATA</span>
+      </div>
+
+      <div class="analytics-grid">
+        <article class="analytics-card">
+          <div class="analytics-card-heading">
+            <div><h3>Parking Utilization</h3><p>Distribution of parking capacity</p></div>
+            <span>◉</span>
+          </div>
+
+          <div class="utilization-visual">
+            <div class="donut-chart">
+              <div><strong id="donutValue">—</strong><small>OCCUPIED</small></div>
+            </div>
+            <div class="chart-legend">
+              <div><i class="legend-busy"></i> Occupied <strong id="legendOccupied">0</strong></div>
+              <div><i class="legend-free"></i> Available <strong id="legendAvailable">0</strong></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="analytics-card">
+          <div class="analytics-card-heading">
+            <div><h3>Parking Demand</h3><p>Illustrative hourly activity</p></div>
+            <span>⌁</span>
+          </div>
+
+          <div class="demand-chart">
+            <div class="chart-column"><div style="height:32%"></div><small>08</small></div>
+            <div class="chart-column"><div style="height:48%"></div><small>09</small></div>
+            <div class="chart-column"><div style="height:72%"></div><small>10</small></div>
+            <div class="chart-column"><div style="height:90%"></div><small>11</small></div>
+            <div class="chart-column"><div style="height:65%"></div><small>12</small></div>
+            <div class="chart-column"><div style="height:77%"></div><small>13</small></div>
+            <div class="chart-column"><div style="height:53%"></div><small>14</small></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="system-health" class="section system-section">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">06 / INFRASTRUCTURE STATUS</div>
+          <h2>System Health</h2>
+          <p>Operational status of the prototype modules.</p>
+        </div>
+      </div>
+
+      <div class="health-grid">
+        <div class="health-item"><span class="health-symbol">◈</span><div><strong>City Map</strong><small>OpenStreetMap / Esri tiles</small></div><b>ONLINE</b></div>
+        <div class="health-item"><span class="health-symbol">▦</span><div><strong>3D Engine</strong><small>Three.js digital twin</small></div><b id="threeHealth">STARTING</b></div>
+        <div class="health-item"><span class="health-symbol">◉</span><div><strong>Surveillance</strong><small>Visual simulation</small></div><b>DEMO</b></div>
+        <div class="health-item"><span class="health-symbol">▣</span><div><strong>Booking Engine</strong><small>Local + cloud insert</small></div><b id="bookingHealth">READY</b></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div><strong>SMARTPARK<span>+</span></strong> Digital Twin Parking Management System</div>
+      <div>DESIGNED FOR SMARTER CITIES <span>●</span> PROTOTYPE ENVIRONMENT</div>
+    </footer>
+
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module" src="script.js"></script>
+
+</body>
+</html>
